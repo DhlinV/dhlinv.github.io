@@ -4,14 +4,32 @@ title: about
 permalink: /
 
 profile:
-  align: left
   image: honglin.jpg
-  image_circular: false # crops the image to make it circular
-  more_info: >
+  lines:
+    - CS PhD Student @ UCLA
+    - Vision and Autonomy Intelligence Lab
+
+interests:
+  - Embodied AI
+  - Urban Simulation
+  - Robot Navigation
+  - Sim-to-Real Learning
+
+education:
+  - school: University of California, Los Angeles
+    degree: Ph.D. in Computer Science
+    years: 2024 - Present
+  - school: Tsinghua University
+    degree: M.S. in Automation
+    years: 2021 - 2024
+  - school: Xiamen University
+    degree: B.Eng. in Automation
+    years: 2017 - 2021
 
 news: true # includes a list of news items
+news_limit: 10
 selected_papers: true # includes a list of papers marked as "selected={true}"
-social: true # includes social icons at the bottom of the page
+social: true # shows social icons under the profile photo
 ---
 
 I am a second-year CS PhD student at UCLA, advised by Prof. <a href="https://boleizhou.github.io/">Bolei Zhou</a> in the <a href="https://vail-ucla.github.io/">Vision and Autonomy Intelligence Lab (VAIL)</a>.

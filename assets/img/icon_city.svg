@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1b6e"/><stop offset="0.45" stop-color="#5a3fc0"/><stop offset="0.62" stop-color="#ff7a8a"/><stop offset="0.7" stop-color="#ffb36b"/></linearGradient>
+    <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1440"/><stop offset="1" stop-color="#0c0a24"/></linearGradient>
+    <linearGradient id="path" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#3ef2d0"/><stop offset="1" stop-color="#3ef2d0" stop-opacity="0.15"/></linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <clipPath id="t"><rect width="512" height="512" rx="116"/></clipPath>
+  </defs>
+  <g clip-path="url(#t)">
+    <rect width="512" height="512" fill="url(#sky)"/>
+    <circle cx="256" cy="300" r="70" fill="#ffd9a0" opacity="0.9"/>
+    <path d="M0 330 V250 h40 v-40 h46 v70 h30 v-110 h52 v120 h24 v-60 h40 v-30 h36 v90 h28 v-130 h48 v140 h30 v-70 h44 v-30 h40 v110 h54 V330 Z" fill="#1d1650"/>
+    <rect y="326" width="512" height="186" fill="url(#ground)"/>
+    <path d="M206 512 L250 330 L262 330 L306 512 Z" fill="url(#path)" filter="url(#glow)"/>
+    <g fill="#ffffff" filter="url(#glow)"><circle cx="256" cy="480" r="13"/><circle cx="256" cy="420" r="10"/><circle cx="256" cy="378" r="7.5"/><circle cx="256" cy="350" r="5.5"/></g>
+    <path d="M30 512 L238 330 M482 512 L274 330" stroke="#ffffff" stroke-opacity="0.3" stroke-width="10"/>
+  </g>
+</svg>

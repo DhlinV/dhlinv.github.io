@@ -1,0 +1,353 @@
+/*******************************************************************************
+ * "Academic" look (modeled on the Hugo Wowchemy Academic theme).
+ * Colors are set per theme so al-folio's system/light/dark toggle keeps working.
+ ******************************************************************************/
+
+:root {
+  --global-bg-color: #ffffff;
+  --global-text-color: rgba(0, 0, 0, 0.82);
+  --global-text-color-light: #6c757d;
+  --global-theme-color: #3f51a3;
+  --global-hover-color: #2c3a7a;
+  --global-hover-text-color: #ffffff;
+  --global-divider-color: rgba(0, 0, 0, 0.08);
+  --global-card-bg-color: #ffffff;
+  --global-highlight-color: #c62828;
+  --academic-heading-color: #313131;
+  --academic-band-bg: #fbf9fa;
+  --academic-nav-bg: rgba(255, 255, 255, 0.97);
+  --academic-btn-color: #34495e;
+  --academic-shadow: 0 1px 4px rgba(0, 0, 0, 0.12), 0 4px 14px rgba(0, 0, 0, 0.06);
+}
+
+html[data-theme="dark"] {
+  --global-bg-color: #272935;
+  --global-text-color: #e8e8e3;
+  --global-text-color-light: #a3a7b5;
+  --global-theme-color: #94a6ff;
+  --global-hover-color: #b7c3ff;
+  --global-hover-text-color: #1d1f27;
+  --global-divider-color: rgba(255, 255, 255, 0.1);
+  --global-card-bg-color: #2f3240;
+  --global-highlight-color: #ff6b6b;
+  --academic-heading-color: #f4f4f0;
+  --academic-band-bg: #23252f;
+  --academic-nav-bg: rgba(35, 37, 47, 0.97);
+  --academic-btn-color: #c9d1e8;
+  --academic-shadow: 0 1px 4px rgba(0, 0, 0, 0.5), 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+
+/* ---------- Site-wide typography ---------- */
+
+body {
+  font-family: "Roboto Slab", Georgia, serif;
+  font-weight: 300;
+  overflow-x: clip;
+}
+
+strong,
+b {
+  font-weight: 500;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.navbar-brand,
+.post-title {
+  font-family: "Lora", Georgia, serif;
+  color: var(--academic-heading-color);
+}
+
+a {
+  transition: color 0.15s ease;
+}
+
+.navbar {
+  background-color: var(--academic-nav-bg) !important;
+  box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.08);
+  font-family: "Lora", Georgia, serif;
+  border-bottom: none !important;
+}
+
+.navbar .navbar-brand {
+  font-weight: 700;
+}
+
+.navbar .nav-link {
+  font-size: 0.95rem;
+}
+
+/* Highlighted award line (bib `note` field) stays readable in dark mode */
+html[data-theme="dark"] .publications .periodical span[style*="#d00000"] {
+  color: var(--global-highlight-color) !important;
+}
+
+/* ---------- Homepage ---------- */
+
+body:has(.home-academic) .container {
+  max-width: 1200px;
+}
+
+.home-academic {
+  .home-about {
+    padding-top: 1.5rem;
+  }
+
+  .profile-card {
+    text-align: center;
+    margin-bottom: 2rem;
+
+    figure {
+      margin-bottom: 0;
+    }
+
+    .avatar {
+      width: 250px;
+      height: 250px;
+      object-fit: cover;
+      object-position: center 25%;
+    }
+
+    .profile-name {
+      font-size: 1.9rem;
+      font-weight: 400;
+      margin: 1.1rem 0 0.4rem;
+    }
+
+    .profile-line {
+      color: var(--global-text-color-light);
+      margin: 0.15rem 0;
+      font-size: 0.98rem;
+    }
+
+    .profile-social {
+      margin-top: 1.2rem;
+      font-size: 1.9rem;
+
+      a {
+        color: var(--global-theme-color);
+        margin: 0 0.3rem;
+      }
+
+      a:hover {
+        color: var(--global-hover-color);
+      }
+    }
+  }
+
+  .bio {
+    font-size: 1.05rem;
+    line-height: 1.75;
+
+    p {
+      margin-bottom: 1rem;
+    }
+  }
+
+  .home-heading {
+    font-size: 1.35rem;
+    font-weight: 700;
+    margin: 1.6rem 0 0.7rem;
+
+    a {
+      color: inherit;
+    }
+  }
+
+  ul.interests {
+    padding-left: 1.2rem;
+    margin-bottom: 0;
+
+    li {
+      margin-bottom: 0.2rem;
+    }
+  }
+
+  ul.education {
+    list-style: none;
+    padding-left: 0;
+    margin-bottom: 0;
+
+    li {
+      display: flex;
+      gap: 0.7rem;
+      margin-bottom: 0.65rem;
+    }
+
+    i {
+      margin-top: 0.3rem;
+      width: 1.1rem;
+      color: var(--academic-heading-color);
+    }
+
+    .edu-body {
+      flex: 1;
+    }
+
+    .edu-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .edu-school {
+      font-weight: 400;
+      color: var(--academic-heading-color);
+    }
+
+    .edu-years {
+      white-space: nowrap;
+    }
+
+    .edu-degree {
+      font-size: 0.85rem;
+      color: var(--global-text-color-light);
+    }
+  }
+
+  ul.home-news {
+    list-style: none;
+    padding-left: 0.4rem;
+
+    li {
+      position: relative;
+      padding-left: 1.6rem;
+      margin-bottom: 0.35rem;
+      line-height: 1.6;
+    }
+
+    i {
+      position: absolute;
+      left: 0;
+      top: 0.35rem;
+      font-size: 0.8rem;
+      color: var(--global-text-color-light);
+    }
+
+    .news-date {
+      color: var(--global-text-color-light);
+      margin-right: 0.15rem;
+    }
+  }
+
+  /* Full-width band (alternating background, as in the reference theme) */
+  .home-band {
+    margin: 3rem calc(50% - 50vw) -2rem;
+    padding: 3rem 1rem 3.5rem;
+    background: var(--academic-band-bg);
+  }
+
+  .band-inner {
+    max-width: 1170px;
+    margin: 0 auto;
+  }
+
+  .band-title {
+    text-align: center;
+    font-size: 2.2rem;
+    font-weight: 400;
+    margin-bottom: 2.5rem;
+
+    a {
+      color: inherit;
+    }
+  }
+
+  .band-more {
+    text-align: center;
+    margin-top: 1rem;
+  }
+
+  /* Selected publications: large teaser on the left, details on the right */
+  .home-pubs {
+    .publications ol.bibliography {
+      padding-left: 0;
+    }
+
+    .publications ol.bibliography li {
+      margin-bottom: 2.5rem;
+    }
+
+    .publications .row > .abbr {
+      flex: 0 0 38% !important;
+      max-width: 38% !important;
+      padding-right: 1.5rem;
+    }
+
+    .publications .row > .abbr .preview {
+      width: 100%;
+      max-width: none;
+      border-radius: 4px;
+      box-shadow: var(--academic-shadow);
+    }
+
+    .publications .row > div[id] {
+      flex: 1 1 0;
+      max-width: none;
+    }
+
+    .publications .title {
+      font-family: "Lora", Georgia, serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--academic-heading-color);
+      margin-bottom: 0.35rem;
+    }
+
+    .publications .author {
+      font-size: 0.88rem;
+    }
+
+    .publications .periodical {
+      font-size: 0.95rem;
+    }
+
+    @media (max-width: 767.98px) {
+      .publications .row > .abbr {
+        flex: 0 0 100% !important;
+        max-width: 100% !important;
+        padding-right: 15px;
+        margin-bottom: 1rem;
+      }
+    }
+  }
+}
+
+/* Outlined buttons like the reference theme (all publication lists) */
+.publications ol.bibliography li .links a.btn {
+  font-family: "Roboto Slab", Georgia, serif;
+  color: var(--academic-btn-color);
+  border: 1px solid var(--academic-btn-color);
+  border-radius: 2px;
+  padding: 0.05rem 0.45rem;
+  font-size: 0.8rem;
+  text-transform: none;
+}
+
+.publications ol.bibliography li .links a.btn:hover {
+  color: var(--global-bg-color);
+  background-color: var(--academic-btn-color);
+  border-color: var(--academic-btn-color);
+}
+
+@media (max-width: 767.98px) {
+  .home-academic .profile-card .avatar {
+    width: 200px;
+    height: 200px;
+  }
+}
+
+/* Keep the venue badge on the teaser image (bib.liquid sets it inline) */
+.publications .row > .abbr > span {
+  top: 8px !important;
+  left: calc(15px + 8px) !important;
+}
+
+.home-academic .home-about {
+  padding-top: 0.5rem;
+}
