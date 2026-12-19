@@ -145,7 +145,7 @@ footer {
     content: "";
     position: absolute;
     top: calc(0.725em - 3.5px);
-    left: calc(-1.75rem + 1px);
+    left: -1.6875rem; /* plain value: the production minifier breaks calc() starting with a negative */
     width: 7px;
     height: 7px;
     border-radius: 50%;
