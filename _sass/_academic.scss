@@ -1,53 +1,53 @@
 /*******************************************************************************
- * "Academic" look (modeled on the Hugo Wowchemy Academic theme).
+ * Site look: homepage layout modeled on the Hugo Wowchemy Academic theme; colors,
+ * type, top bar and lists modeled on the Physical Intelligence research blog.
  * Colors are set per theme so al-folio's system/light/dark toggle keeps working.
  ******************************************************************************/
 
 :root {
-  --global-bg-color: #ffffff;
-  --global-text-color: rgba(0, 0, 0, 0.82);
-  --global-text-color-light: #6c757d;
-  --global-theme-color: #3f51a3;
-  --global-hover-color: #2c3a7a;
+  --global-bg-color: #f5f4ef;
+  --global-text-color: #000000;
+  --global-text-color-light: #666660;
+  --global-theme-color: #000000;
+  --global-hover-color: #666660;
   --global-hover-text-color: #ffffff;
-  --global-divider-color: rgba(0, 0, 0, 0.08);
+  --global-divider-color: rgba(0, 0, 0, 0.14);
+  --global-code-bg-color: #eae8df;
   --global-card-bg-color: #ffffff;
   --global-highlight-color: #c62828;
-  --academic-heading-color: #313131;
-  --academic-band-bg: #fbf9fa;
-  --academic-nav-bg: rgba(255, 255, 255, 0.97);
-  --academic-btn-color: #34495e;
+  --academic-heading-color: #000000;
   --academic-shadow: 0 1px 4px rgba(0, 0, 0, 0.12), 0 4px 14px rgba(0, 0, 0, 0.06);
+  --font-serif: "Newsreader", Georgia, serif;
+  --font-sans: "Source Sans 3", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", Menlo, Consolas, monospace;
 }
 
 html[data-theme="dark"] {
-  --global-bg-color: #272935;
-  --global-text-color: #e8e8e3;
-  --global-text-color-light: #a3a7b5;
-  --global-theme-color: #94a6ff;
-  --global-hover-color: #b7c3ff;
-  --global-hover-text-color: #1d1f27;
-  --global-divider-color: rgba(255, 255, 255, 0.1);
-  --global-card-bg-color: #2f3240;
+  --global-bg-color: #1b1b19;
+  --global-text-color: #ecebe4;
+  --global-text-color-light: #a3a299;
+  --global-theme-color: #ecebe4;
+  --global-hover-color: #a3a299;
+  --global-hover-text-color: #1b1b19;
+  --global-divider-color: rgba(255, 255, 255, 0.18);
+  --global-code-bg-color: #2a2a27;
+  --global-card-bg-color: #252522;
   --global-highlight-color: #ff6b6b;
-  --academic-heading-color: #f4f4f0;
-  --academic-band-bg: #23252f;
-  --academic-nav-bg: rgba(35, 37, 47, 0.97);
-  --academic-btn-color: #c9d1e8;
+  --academic-heading-color: #f5f4ef;
   --academic-shadow: 0 1px 4px rgba(0, 0, 0, 0.5), 0 4px 14px rgba(0, 0, 0, 0.35);
 }
 
 /* ---------- Site-wide typography ---------- */
 
 body {
-  font-family: "Roboto Slab", Georgia, serif;
-  font-weight: 300;
+  font-family: var(--font-sans);
+  font-weight: 400;
   overflow-x: clip;
 }
 
 strong,
 b {
-  font-weight: 500;
+  font-weight: 600;
 }
 
 h1,
@@ -56,9 +56,10 @@ h3,
 h4,
 h5,
 h6,
-.navbar-brand,
 .post-title {
-  font-family: "Lora", Georgia, serif;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.01em;
   color: var(--academic-heading-color);
 }
 
@@ -66,19 +67,140 @@ a {
   transition: color 0.15s ease;
 }
 
+footer {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+/* ---------- Top bar ---------- */
+
 .navbar {
-  background-color: var(--academic-nav-bg) !important;
-  box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.08);
-  font-family: "Lora", Georgia, serif;
+  padding-top: 1.25rem;
+  background-color: var(--global-bg-color) !important;
   border-bottom: none !important;
+  box-shadow: none;
+  opacity: 1;
 }
 
-.navbar .navbar-brand {
-  font-weight: 700;
+.navbar .navbar-brand,
+.navbar .navbar-brand .font-weight-bold {
+  font-family: var(--font-serif);
+  font-size: 1.75rem;
+  font-weight: 400 !important;
 }
 
-.navbar .nav-link {
-  font-size: 0.95rem;
+.navbar .navbar-nav {
+  align-items: center;
+}
+
+.navbar.navbar-light .navbar-nav .nav-item .nav-link {
+  margin-left: 1rem;
+  padding: 0 0 0.2rem;
+  border-bottom: 1px solid currentColor;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+}
+
+.navbar.navbar-light .navbar-nav .nav-item.active > .nav-link {
+  border-bottom-width: 2px;
+  font-weight: 400;
+}
+
+@media (max-width: 575.98px) {
+  .navbar .navbar-nav {
+    align-items: flex-end;
+  }
+
+  .navbar .nav-item {
+    margin-top: 0.6rem;
+  }
+}
+
+/* ---------- Timeline lists (news, blog index) ---------- */
+
+.dot-timeline {
+  position: relative;
+  margin: 0;
+  padding: 0.5rem 0 0.5rem 1.75rem;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  line-height: 1.45;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 4px;
+    width: 1px;
+    background: var(--global-divider-color);
+  }
+
+  li {
+    position: relative;
+  }
+
+  li::before {
+    content: "";
+    position: absolute;
+    top: calc(0.725em - 3.5px);
+    left: calc(-1.75rem + 1px);
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--global-text-color);
+  }
+
+  time {
+    color: var(--global-text-color-light);
+    white-space: nowrap;
+  }
+}
+
+.news-list {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.5;
+
+  li {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    align-items: baseline;
+    column-gap: 1.5rem;
+    margin-bottom: 0.55rem;
+  }
+
+  time {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+  }
+
+  li > span {
+    text-wrap: pretty; /* avoids a lone emoji on the last line */
+  }
+
+  .emoji {
+    width: 1.1em;
+    height: 1.1em;
+  }
+
+  @media (max-width: 575.98px) {
+    li {
+      grid-template-columns: 1fr;
+      margin-bottom: 0.9rem;
+    }
+  }
+
+  a {
+    color: var(--global-text-color-light);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  a:hover {
+    color: var(--global-text-color);
+  }
 }
 
 /* Highlighted award line (bib `note` field) stays readable in dark mode */
@@ -140,8 +262,8 @@ body:has(.home-academic) .container {
   }
 
   .bio {
-    font-size: 1.05rem;
-    line-height: 1.75;
+    font-size: 1.125rem;
+    line-height: 1.65;
 
     p {
       margin-bottom: 1rem;
@@ -149,8 +271,7 @@ body:has(.home-academic) .container {
   }
 
   .home-heading {
-    font-size: 1.35rem;
-    font-weight: 700;
+    font-size: 1.6rem;
     margin: 1.6rem 0 0.7rem;
 
     a {
@@ -195,11 +316,15 @@ body:has(.home-academic) .container {
     }
 
     .edu-school {
-      font-weight: 400;
+      font-weight: 600;
       color: var(--academic-heading-color);
     }
 
     .edu-years {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.5rem;
+      color: var(--global-text-color-light);
       white-space: nowrap;
     }
 
@@ -209,36 +334,22 @@ body:has(.home-academic) .container {
     }
   }
 
-  ul.home-news {
-    list-style: none;
-    padding-left: 0.4rem;
+  .bio a,
+  .band-more a {
+    color: var(--global-text-color-light);
+    text-decoration: underline;
+    text-underline-offset: 3px;
 
-    li {
-      position: relative;
-      padding-left: 1.6rem;
-      margin-bottom: 0.35rem;
-      line-height: 1.6;
-    }
-
-    i {
-      position: absolute;
-      left: 0;
-      top: 0.35rem;
-      font-size: 0.8rem;
-      color: var(--global-text-color-light);
-    }
-
-    .news-date {
-      color: var(--global-text-color-light);
-      margin-right: 0.15rem;
+    &:hover {
+      color: var(--global-text-color);
     }
   }
 
-  /* Full-width band (alternating background, as in the reference theme) */
+  /* Full-width band */
   .home-band {
     margin: 3rem calc(50% - 50vw) -2rem;
     padding: 3rem 1rem 3.5rem;
-    background: var(--academic-band-bg);
+    border-top: 1px solid var(--global-divider-color);
   }
 
   .band-inner {
@@ -247,10 +358,8 @@ body:has(.home-academic) .container {
   }
 
   .band-title {
-    text-align: center;
     font-size: 2.2rem;
-    font-weight: 400;
-    margin-bottom: 2.5rem;
+    margin-bottom: 2rem;
 
     a {
       color: inherit;
@@ -258,8 +367,9 @@ body:has(.home-academic) .container {
   }
 
   .band-more {
-    text-align: center;
     margin-top: 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
   }
 
   /* Selected publications: large teaser on the left, details on the right */
@@ -291,20 +401,9 @@ body:has(.home-academic) .container {
     }
 
     .publications .title {
-      font-family: "Lora", Georgia, serif;
-      font-size: 1.25rem;
-      font-weight: 700;
-      line-height: 1.35;
-      color: var(--academic-heading-color);
-      margin-bottom: 0.35rem;
-    }
-
-    .publications .author {
-      font-size: 0.88rem;
-    }
-
-    .publications .periodical {
-      font-size: 0.95rem;
+      font-size: 1.5rem;
+      line-height: 1.25;
+      margin-bottom: 0.5rem;
     }
 
     @media (max-width: 767.98px) {
@@ -318,21 +417,73 @@ body:has(.home-academic) .container {
   }
 }
 
-/* Outlined buttons like the reference theme (all publication lists) */
+/* All publication lists */
+.publications ol.bibliography li {
+  .title {
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--academic-heading-color);
+    margin-bottom: 0.3rem;
+  }
+
+  .author {
+    line-height: 1.5;
+  }
+
+  .author a {
+    color: var(--global-text-color-light);
+    border-bottom: 1px solid var(--global-divider-color);
+  }
+
+  .author a:hover {
+    color: var(--global-text-color);
+  }
+
+  .periodical {
+    margin-top: 0.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    line-height: 1.5;
+    color: var(--global-text-color-light);
+  }
+
+  .periodical em {
+    color: inherit;
+    font-style: normal;
+  }
+
+  .periodical:empty {
+    display: none;
+  }
+
+  /* Venue badge has white text, so keep it dark in both themes */
+  .abbr {
+    --global-theme-color: #1b1b19;
+  }
+
+  .abbr > span {
+    font-family: var(--font-mono);
+    border-radius: 2px !important;
+  }
+}
+
 .publications ol.bibliography li .links a.btn {
-  font-family: "Roboto Slab", Georgia, serif;
-  color: var(--academic-btn-color);
-  border: 1px solid var(--academic-btn-color);
-  border-radius: 2px;
+  font-family: var(--font-mono);
+  color: var(--global-text-color);
+  border: 1px solid var(--global-text-color);
+  border-radius: 0;
+  background-color: var(--global-card-bg-color);
   padding: 0.05rem 0.45rem;
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   text-transform: none;
 }
 
 .publications ol.bibliography li .links a.btn:hover {
   color: var(--global-bg-color);
-  background-color: var(--academic-btn-color);
-  border-color: var(--academic-btn-color);
+  background-color: var(--global-text-color);
+  border-color: var(--global-text-color);
 }
 
 @media (max-width: 767.98px) {

@@ -66,20 +66,7 @@ layout: default
           <h3 class="home-heading">
             <a href="{{ '/news/' | relative_url }}">News</a>
           </h3>
-          <ul class="home-news">
-            {% assign news = site.news | reverse %}
-            {% for item in news limit: page.news_limit %}
-              <li>
-                <i class="fa-solid fa-volume-high"></i>
-                <span class="news-date">[{{ item.date | date: '%Y/%-m' }}]</span>
-                {% if item.inline %}
-                  {{ item.content | remove: '<p>' | remove: '</p>' | strip | emojify }}
-                {% else %}
-                  <a href="{{ item.url | relative_url }}">{{ item.title }}</a>
-                {% endif %}
-              </li>
-            {% endfor %}
-          </ul>
+          {% include news.liquid limit=page.news_limit date_format='%b %Y' %}
         {% endif %}
       </div>
     </div>

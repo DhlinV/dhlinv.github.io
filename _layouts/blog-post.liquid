@@ -1,0 +1,45 @@
+---
+layout: default
+---
+<div class="research-blog">
+  <header>
+    <h1 class="blog-post-title">{{ page.title }}</h1>
+    <dl class="blog-post-info">
+      <dt>Published</dt>
+      <dd>{{ page.date | date: '%B %-d, %Y' }}</dd>
+      {% if page.author %}
+        <dt>Author</dt>
+        <dd>{{ page.author }}</dd>
+      {% endif %}
+      {% for link in page.links %}
+        <dt>{{ link.label }}</dt>
+        <dd><a href="{{ link.url | relative_url }}">{{ link.text | default: link.url }}</a></dd>
+      {% endfor %}
+    </dl>
+  </header>
+
+  {% if page.hero %}
+    <div class="blog-hero">
+      {% if page.hero contains '.mp4' or page.hero contains '.webm' %}
+        <video src="{{ page.hero | relative_url }}" autoplay muted loop playsinline controls></video>
+      {% else %}
+        <img src="{{ page.hero | relative_url }}" alt="{{ page.hero_alt | default: page.title | escape }}">
+      {% endif %}
+    </div>
+  {% endif %}
+
+  <article id="markdown-content" class="blog-post-body">
+    {{ content }}
+  </article>
+
+  {% if page.related_publications %}
+    <h2>References</h2>
+    <div class="publications">
+      {% bibliography --cited_in_order %}
+    </div>
+  {% endif %}
+
+  {% if page.citation %}
+    {% include citation.liquid %}
+  {% endif %}
+</div>

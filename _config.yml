@@ -108,7 +108,7 @@ whatsapp_number: # your WhatsApp number (full phone number in international form
 wikidata_id: # your wikidata id
 wikipedia_id: # your wikipedia id (Case sensitive)
 work_url: # work page URL
-x_username: # your X handle
+x_username: Dhlin70 # your X handle
 youtube_id: # your youtube channel id (youtube.com/@<youtube_id>)
 zotero_username: # your zotero username
 
@@ -239,6 +239,13 @@ exclude:
   - package.json
   - package-lock.json
   - _pages/about_einstein.md
+  # al-folio demo posts (2015-2024), kept only as formatting examples
+  - _posts/2015-
+  - _posts/2018-
+  - _posts/2021-
+  - _posts/2022-
+  - _posts/2023-
+  - _posts/2024-
   - purgecss.config.js
   - README.md
   - readme_preview/
@@ -272,6 +279,12 @@ defaults:
       path: "assets"
     values:
       sitemap: false
+  - scope:
+      path: ""
+      type: posts
+    values:
+      layout: blog-post
+      body_class: blog-page
 
 sass:
   style: compressed
@@ -486,7 +499,7 @@ third_party_libraries:
     version: "5.5.0"
   google_fonts:
     url:
-      fonts: "https://fonts.googleapis.com/css?family=Lato:300,400,500,700|Lora:400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&display=swap"
+      fonts: "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Material+Icons&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap"
   highlightjs:
     integrity:
       css:
