@@ -1,0 +1,744 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blog editor</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap">
+<script>
+  // Follow the theme chosen on the site itself.
+  function applyTheme() {
+    const choice = localStorage.getItem("theme");
+    const dark = choice === "dark" || (choice !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+  }
+  applyTheme();
+  addEventListener("storage", applyTheme);
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
+</script>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f5f4ef; --card: #fff; --text: #000; --muted: #666660; --line: rgba(0,0,0,.14); --warn: #a33a00;
+    --serif: "Newsreader", Georgia, serif; --sans: "Source Sans 3", "Helvetica Neue", Arial, sans-serif;
+    --mono: "IBM Plex Mono", Menlo, Consolas, monospace;
+  }
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #1b1b19; --card: #252522; --text: #ecebe4; --muted: #a3a299; --line: rgba(255,255,255,.18); --warn: #ff9f6b;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 400 1rem/1.5 var(--sans); }
+  h1, h2 { font-family: var(--serif); font-weight: 400; letter-spacing: -.01em; margin: 0; }
+  a { color: inherit; text-underline-offset: 3px; }
+  button, input, textarea { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .btn { font-family: var(--mono); font-size: .8rem; padding: .4rem .8rem; background: var(--card); border: 1px solid var(--text); cursor: pointer; white-space: nowrap; text-decoration: none; display: inline-block; }
+  .btn:hover { background: var(--text); color: var(--bg); }
+  .btn.primary { background: var(--text); color: var(--bg); }
+  .btn.primary:hover { background: var(--muted); }
+  .btn.plain { border-color: transparent; background: none; text-decoration: underline; text-underline-offset: 3px; padding-inline: .4rem; }
+  .btn.plain:hover { color: var(--muted); }
+  .btn:disabled { opacity: .5; cursor: default; pointer-events: none; }
+
+  /* Post list */
+  #list { max-width: 800px; margin: 0 auto; padding: 3rem 15px; }
+  .list-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 2rem; }
+  .list-top h1 { font-size: 2.75rem; line-height: 1.2; }
+  #list h2 { font-size: 1.5rem; margin: 2.25rem 0 .75rem; }
+  #list ol { list-style: none; margin: 0; padding: 0; font-family: var(--mono); font-size: .8rem; }
+  #list li { margin-bottom: .75rem; }
+  #list li a { display: block; padding: .7rem .8rem; border: 1px solid var(--line); background: var(--card); text-decoration: none; }
+  #list li a:hover { border-color: var(--text); }
+  #list li.featured a { border-color: var(--text); box-shadow: 3px 3px 0 var(--text); }
+  .row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .1rem 1.5rem; }
+  .row b { font-weight: 600; overflow-wrap: anywhere; }
+  .muted { color: var(--muted); }
+  #list li .desc { display: block; margin-top: .3rem; }
+
+  /* Editor */
+  #edit { display: grid; grid-template-rows: auto auto minmax(0, 1fr); height: 100dvh; }
+  .bar { grid-row: 1; display: flex; align-items: center; gap: .5rem; padding: .6rem 1rem; border-bottom: 1px solid var(--line); }
+  #status { font-family: var(--mono); font-size: .75rem; color: var(--muted); margin-right: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #status.bad { color: var(--warn); white-space: normal; }
+  #notice { grid-row: 2; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; padding: .5rem 1rem; border-bottom: 1px solid var(--line); background: var(--card); font-size: .95rem; }
+  #notice span { margin-right: auto; overflow-wrap: anywhere; }
+  .panes { grid-row: 3; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 0; }
+  .write { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); }
+  .head { padding: 1rem 1.25rem .5rem; overflow-y: auto; max-height: 55%; flex: none; }
+  .head input.bare, #title { width: 100%; border: 0; background: none; padding: 0; outline: none; }
+  #title { font: 400 1.9rem/1.2 var(--serif); resize: none; display: block; overflow: hidden; }
+  #description { margin-top: .35rem; color: var(--muted); }
+  ::placeholder { color: var(--muted); opacity: .8; }
+  details { margin-top: .6rem; }
+  summary { font-family: var(--mono); font-size: .8rem; cursor: pointer; width: max-content; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem 1rem; padding: .75rem 2px .25rem; }
+  .grid .wide { grid-column: 1 / -1; }
+  .grid label, .grid .label { display: block; font-family: var(--mono); font-size: .75rem; margin-bottom: .2rem; }
+  .grid input:not([type="checkbox"]) { width: 100%; padding: .35rem .5rem; border: 1px solid var(--line); background: var(--card); min-width: 0; }
+  .grid small { color: var(--muted); display: block; margin-top: .15rem; overflow-wrap: anywhere; }
+  .grid .check { display: flex; align-items: center; gap: .5rem; }
+  .inline { display: flex; gap: .4rem; }
+  .link { display: grid; grid-template-columns: 1fr 1fr 2fr auto; gap: .4rem; margin-bottom: .4rem; }
+  .tools { display: flex; flex-wrap: wrap; gap: .1rem; padding: .3rem 1rem; border-block: 1px solid var(--line); flex: none; }
+  .tools button { font-family: var(--mono); font-size: .75rem; padding: .25rem .45rem; border: 0; background: none; cursor: pointer; }
+  .tools button:hover { background: var(--text); color: var(--bg); }
+  #body { flex: 1; min-height: 0; width: 100%; border: 0; outline: none; resize: none; padding: 1rem 1.25rem 4rem; background: var(--card); font: 400 .9rem/1.7 var(--mono); tab-size: 2; }
+  .write.drop #body { outline: 2px dashed var(--text); outline-offset: -8px; }
+  .view { position: relative; min-height: 0; }
+  #preview { width: 100%; height: 100%; border: 0; display: block; background: var(--bg); }
+  #blank { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; padding: 2rem; color: var(--muted); background: var(--bg); }
+  #switch { display: none; }
+  dialog { max-width: 34rem; width: calc(100% - 2rem); padding: 1.5rem; border: 1px solid var(--text); background: var(--card); color: var(--text); box-shadow: 5px 5px 0 var(--text); }
+  dialog::backdrop { background: rgba(0,0,0,.35); }
+  dialog h2 { font-size: 1.6rem; margin-bottom: .75rem; }
+  dialog p, dialog ul { margin: 0 0 .75rem; overflow-wrap: anywhere; }
+  dialog ul { padding-left: 1.1rem; }
+  dialog .warn { color: var(--warn); }
+  .actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; margin-top: 1.25rem; }
+  @media (max-width: 800px) {
+    .panes { grid-template-columns: minmax(0, 1fr); }
+    .write { border-right: 0; }
+    #switch { display: inline-block; }
+    #edit:not(.previewing) .view, #edit.previewing .write { display: none; }
+    .bar { flex-wrap: wrap; }
+    .grid { grid-template-columns: 1fr; }
+    .link { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+<main id="list" hidden>
+  <div class="list-top"><h1>Blog posts</h1><a class="btn primary" href="#new">New post</a></div>
+  <div id="groups"></div>
+</main>
+
+<main id="edit" hidden>
+  <div class="bar">
+    <a class="btn plain" href="#">All posts</a>
+    <span id="status" role="status"></span>
+    <button class="btn" id="switch" type="button">Preview</button>
+    <button class="btn plain" id="remove" type="button"></button>
+    <a class="btn plain" id="full" target="_blank" rel="noopener">Full page</a>
+    <button class="btn primary" id="publish" type="button">Publish</button>
+  </div>
+  <div id="notice" role="alert" hidden></div>
+  <div class="panes">
+    <section class="write" aria-label="Write">
+      <div class="head">
+        <textarea id="title" rows="1" placeholder="Title" aria-label="Title"></textarea>
+        <input id="description" class="bare" placeholder="One-line summary, shown in the post list" aria-label="Summary">
+        <details>
+          <summary>Details</summary>
+          <div class="grid">
+            <div><label for="date">Date</label><input id="date" type="date"><small id="date-help"></small></div>
+            <div><label for="author">Author</label><input id="author"></div>
+            <div class="wide"><label for="slug">Web address</label><input id="slug" spellcheck="false"><small id="slug-help"></small></div>
+            <div class="wide"><label for="hero">Wide image or video at the top</label>
+              <div class="inline"><input id="hero" spellcheck="false" placeholder="None"><button class="btn" id="hero-pick" type="button">Choose file</button></div></div>
+            <div class="wide"><span class="label">Links under the title</span><div id="links"></div><button class="btn" id="link-add" type="button">Add link</button></div>
+            <label class="check wide"><input id="featured" type="checkbox"> Feature this post with a box in the list</label>
+          </div>
+        </details>
+      </div>
+      <div class="tools" role="toolbar" aria-label="Formatting">
+        <button type="button" data-do="heading">Heading</button>
+        <button type="button" data-do="bold" title="Ctrl+B"><b>Bold</b></button>
+        <button type="button" data-do="italic" title="Ctrl+I"><i>Italic</i></button>
+        <button type="button" data-do="link" title="Ctrl+K">Link</button>
+        <button type="button" data-do="list">List</button>
+        <button type="button" data-do="quote">Quote</button>
+        <button type="button" data-do="code">Code</button>
+        <button type="button" data-do="math">Math</button>
+        <button type="button" data-do="table">Table</button>
+        <button type="button" data-do="media">Image or video</button>
+      </div>
+      <textarea id="body" aria-label="Post text (Markdown)" placeholder="Write here. Paste or drop images straight in."></textarea>
+    </section>
+    <section class="view" aria-label="Preview">
+      <iframe id="preview" title="Preview of the post"></iframe>
+      <div id="blank">The preview appears here once you start writing.</div>
+    </section>
+  </div>
+</main>
+
+<dialog id="dialog"><h2></h2><div class="content"></div><div class="actions"></div></dialog>
+<input id="file" type="file" accept=".png,.jpg,.jpeg,.gif,.webp,.svg,.mp4,.webm" hidden>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const el = (tag, props = {}, ...children) => {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+};
+
+async function api(path, { body, raw } = {}) {
+  let response;
+  try {
+    response = await fetch(path, {
+      method: body || raw ? "POST" : "GET",
+      headers: { "X-Blog-Editor": "1" },
+      body: raw || (body && JSON.stringify(body)),
+    });
+  } catch {
+    throw Object.assign(new Error("The editor has stopped. Run bin/write again and this page will reconnect."), { offline: true });
+  }
+  const data = await response.json();
+  if (!response.ok) throw Object.assign(new Error(data.error), { status: response.status, data });
+  return data;
+}
+const q = (id) => "?id=" + encodeURIComponent(id);
+
+/* ---------- Dialog ---------- */
+// Shows a dialog and resolves with the value of the button pressed.
+function ask(title, content, buttons) {
+  const dialog = $("dialog");
+  dialog.querySelector("h2").textContent = title;
+  dialog.querySelector(".content").replaceChildren(...content);
+  return new Promise((resolve) => {
+    dialog.querySelector(".actions").replaceChildren(...buttons.map(([label, value, primary]) =>
+      el("button", { type: "button", className: "btn" + (primary ? " primary" : ""), textContent: label, onclick: () => dialog.close(value) })));
+    dialog.returnValue = "";
+    dialog.onclose = () => resolve(dialog.returnValue);
+    if (!dialog.open) dialog.showModal();
+  });
+}
+const tell = (title, ...content) => ask(title, content, [["Close", "", true]]);
+const fail = (error) => tell("That didn't work", el("p", { textContent: error.message }));
+
+/* ---------- Post list ---------- */
+async function showList() {
+  const { posts } = await api("/api/posts");
+  if (location.hash.length > 1) return;
+  post = null;
+  $("edit").hidden = true;
+  $("list").hidden = false;
+  document.title = "Blog editor";
+  const groups = [["Drafts", (p) => p.status === "draft"], ["Published", (p) => p.status !== "draft"]];
+  $("groups").replaceChildren(...groups.flatMap(([name, match]) => {
+    const items = posts.filter(match);
+    if (!items.length) return [];
+    return [el("h2", { textContent: name }), el("ol", {}, ...items.map((p) => {
+      const note = { draft: "", published: "", changed: "Unpublished changes", broken: "Can't be read" }[p.status];
+      const link = el("a", { href: "#" + p.id },
+        el("span", { className: "row" }, el("b", { textContent: p.title || "Untitled" }), el("span", { className: "muted", textContent: [note, p.date].filter(Boolean).join(" · ") })));
+      if (p.description) link.append(el("span", { className: "muted desc", textContent: p.description }));
+      return el("li", { className: p.featured ? "featured" : "" }, link);
+    }))];
+  }));
+  if (!posts.length) $("groups").append(el("p", { className: "muted", textContent: "Nothing here yet. Start with New post." }));
+}
+
+/* ---------- Editing ---------- */
+let post = null; // the open post, as last saved
+let author = "";
+let slugEdited = false;
+let dirty = false;
+let saving = null;
+let timer = 0;
+
+const slugify = (text) => text.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80).replace(/-+$/, "");
+
+async function openPost(id) {
+  const isNew = id === "new";
+  if (isNew && !author) author = (await api("/api/posts")).author;
+  const opened = isNew
+    ? { id: null, slug: "", version: null, status: "draft", body: "", url: "", fields: { author } }
+    : await api("/api/post" + q(id));
+  if (location.hash.slice(1) !== id) return;
+  post = opened;
+  dirty = false;
+  $("list").hidden = true;
+  $("edit").hidden = false;
+  $("edit").classList.remove("previewing");
+  $("switch").textContent = "Preview";
+  hideNotice();
+  for (const key of ["title", "description", "date", "author", "hero"]) $(key).value = post.fields[key] ?? "";
+  $("featured").checked = post.fields.featured === true;
+  $("links").replaceChildren(...(post.fields.links || []).map(linkRow));
+  $("slug").value = post.slug;
+  slugEdited = !isNew && post.slug !== "untitled" && post.slug !== slugify($("title").value);
+  $("body").value = post.body;
+  $("body").setSelectionRange(0, 0);
+  $("body").scrollTop = 0;
+  fitTitle();
+  refreshState();
+  setStatus("");
+  preview.open(post.id);
+  $(isNew ? "title" : "body").focus();
+}
+
+function fitTitle() {
+  $("title").style.height = "auto";
+  $("title").style.height = $("title").scrollHeight + "px";
+}
+addEventListener("resize", fitTitle);
+document.fonts.ready.then(fitTitle);
+
+function refreshState() {
+  const draft = post.status === "draft";
+  document.title = ($("title").value.trim() || "Untitled") + " · Blog editor";
+  $("date").disabled = $("slug").disabled = !draft;
+  $("date-help").textContent = draft ? "Leave empty to use the day you publish." : "Fixed once published, so links keep working.";
+  $("slug-help").textContent = post.url;
+  $("remove").textContent = draft ? "Delete" : "Unpublish";
+  $("remove").hidden = !post.id;
+  $("publish").textContent = draft ? "Publish" : "Publish changes";
+  $("publish").disabled = !post.id || post.status === "published";
+  $("full").hidden = !post.id;
+  if (post.id) $("full").href = "/preview" + q(post.id);
+}
+
+function setStatus(text, bad = false) {
+  const kind = { draft: "Draft", published: "Published", changed: "Unpublished changes" }[post.status];
+  $("status").textContent = bad ? text : [kind, text].filter(Boolean).join(" · ");
+  $("status").classList.toggle("bad", bad);
+}
+
+function notice(text, ...buttons) {
+  $("notice").replaceChildren(el("span", { textContent: text }), ...buttons.map(([label, action]) => el("button", { type: "button", className: "btn", textContent: label, onclick: action })));
+  $("notice").hidden = false;
+}
+function hideNotice() { $("notice").hidden = true; }
+
+const collect = () => ({
+  id: post.id, version: post.version, body: $("body").value, slug: $("slug").value,
+  fields: {
+    title: $("title").value, description: $("description").value, date: $("date").value, author: $("author").value,
+    hero: $("hero").value, hero_alt: post.fields.hero_alt, featured: $("featured").checked,
+    links: [...$("links").children].map((row) => { const [label, text, url] = [...row.querySelectorAll("input")].map((i) => i.value); return { label, text, url }; }),
+  },
+});
+
+function changed() {
+  if (!post) return;
+  dirty = true;
+  if (!slugEdited && post.status === "draft") $("slug").value = slugify($("title").value);
+  setStatus("Saving…");
+  clearTimeout(timer);
+  timer = setTimeout(save, 400);
+}
+
+// Saves until nothing is left to save. Resolves true once everything is on disk.
+function save(force = false) {
+  clearTimeout(timer);
+  saving ??= (async () => {
+    await null; // lets the assignment above finish before "finally" clears it
+    const current = post;
+    try {
+      while (dirty && post === current) {
+        const input = collect();
+        if (!input.id && !input.fields.title.trim() && !input.body.trim()) { dirty = false; setStatus(""); break; }
+        dirty = false;
+        let saved;
+        try {
+          saved = await api("/api/save", { body: { ...input, force: force === true } });
+        } catch (error) {
+          dirty = true;
+          throw error;
+        }
+        force = false;
+        const { body, fields, ...state } = saved;
+        const before = current.id || "new";
+        Object.assign(current, state);
+        if (post !== current) break;
+        if (current.id !== before && location.hash.slice(1) === before) history.replaceState(null, "", "#" + current.id);
+        if (slugEdited && document.activeElement !== $("slug")) $("slug").value = current.slug;
+        refreshState();
+        setStatus(dirty ? "Saving…" : "Saved");
+        hideNotice();
+        preview.update(current.id);
+      }
+      return !dirty;
+    } catch (error) {
+      if (post !== current) return false;
+      setStatus("Not saved: " + error.message, true);
+      if (error.status === 409) {
+        notice("This post was also changed outside the editor.",
+          ["Keep my version", () => save(true)],
+          ["Load the other version", () => { dirty = false; openPost(current.id).catch(fail); }]);
+      } else if (error.offline) {
+        timer = setTimeout(save, 2000);
+      }
+      return false;
+    } finally {
+      saving = null;
+    }
+  })();
+  return saving;
+}
+
+$("edit").addEventListener("input", (event) => {
+  if (event.target === $("title")) {
+    if ($("title").value.includes("\n")) $("title").value = $("title").value.replace(/\s*\n\s*/g, " ");
+    fitTitle();
+  }
+  if (event.target === $("slug")) slugEdited = $("slug").value !== "";
+  changed();
+});
+$("title").addEventListener("keydown", (event) => { if (event.key === "Enter" && !event.isComposing) { event.preventDefault(); $("body").focus(); } });
+addEventListener("beforeunload", (event) => { if (dirty || saving) event.preventDefault(); });
+
+function linkRow(link = {}) {
+  const row = el("div", { className: "link" },
+    el("input", { value: link.label ?? "", placeholder: "Paper", ariaLabel: "Link label" }),
+    el("input", { value: link.text ?? "", placeholder: "paper.pdf", ariaLabel: "Link text" }),
+    el("input", { value: link.url ?? "", placeholder: "https://…", ariaLabel: "Link address" }),
+    el("button", { type: "button", className: "btn", textContent: "Remove", onclick: () => { row.remove(); changed(); } }));
+  return row;
+}
+$("link-add").onclick = () => { const row = linkRow(); $("links").append(row); row.querySelector("input").focus(); };
+
+/* ---------- Formatting ---------- */
+const box = $("body");
+
+// Goes through execCommand so that undo keeps working.
+function insert(text, selectFrom, selectTo = selectFrom) {
+  const start = box.selectionStart;
+  box.focus();
+  if (!document.execCommand("insertText", false, text)) { box.setRangeText(text, box.selectionStart, box.selectionEnd, "end"); changed(); }
+  if (selectFrom !== undefined) box.setSelectionRange(start + selectFrom, start + selectTo);
+}
+const selected = () => box.value.slice(box.selectionStart, box.selectionEnd);
+
+function wrap(before, after, sample) {
+  const text = selected() || sample;
+  insert(before + text + after, before.length, before.length + text.length);
+}
+function block(text, from, to) {
+  const before = box.value.slice(0, box.selectionStart);
+  const after = box.value.slice(box.selectionEnd);
+  const lead = !before || before.endsWith("\n\n") ? "" : before.endsWith("\n") ? "\n" : "\n\n";
+  const tail = after.startsWith("\n\n") ? "" : after.startsWith("\n") ? "\n" : "\n\n";
+  insert(lead + text + tail, lead.length + from, lead.length + to);
+}
+function prefix(mark, sample) {
+  const start = box.value.slice(0, box.selectionStart).lastIndexOf("\n") + 1;
+  let end = box.value.indexOf("\n", box.selectionEnd);
+  if (end < 0) end = box.value.length;
+  const text = (box.value.slice(start, end) || sample).split("\n").map((line) => mark + line).join("\n");
+  box.setSelectionRange(start, end);
+  const lead = start && box.value.slice(0, start).slice(-2) !== "\n\n" ? "\n" : "";
+  insert(lead + text, lead.length + mark.length, lead.length + text.length);
+}
+const TICK = String.fromCharCode(96);
+const FENCE = TICK.repeat(3);
+const actions = {
+  heading: () => prefix("## ", "Heading"),
+  bold: () => wrap("**", "**", "bold"),
+  italic: () => wrap("*", "*", "italic"),
+  link: () => { const text = selected() || "link text"; insert("[" + text + "](https://)", text.length + 3, text.length + 11); },
+  list: () => prefix("- ", "Item"),
+  quote: () => prefix("> ", "Quote"),
+  code: () => {
+    const text = selected();
+    if (text && !text.includes("\n")) return wrap(TICK, TICK, "");
+    const code = text || "code";
+    block(FENCE + "python\n" + code + "\n" + FENCE, 10, 10 + code.length);
+  },
+  math: () => { if (selected()) wrap("$$", "$$", ""); else block("$$\nE = mc^2\n$$", 3, 11); },
+  table: () => block("| Column A | Column B |\n| :------- | -------: |\n| one      |        1 |\n| two      |        2 |", 2, 10),
+  media: async () => { const file = await pick(); if (file) addMedia([file]); },
+};
+document.querySelector(".tools").addEventListener("click", (event) => { const action = event.target.closest("button")?.dataset.do; if (action) actions[action](); });
+addEventListener("keydown", (event) => {
+  if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey || !post) return;
+  const key = event.key.toLowerCase();
+  if (key === "s") { event.preventDefault(); if (dirty) save(); }
+  if (document.activeElement !== box) return;
+  const action = { b: "bold", i: "italic", k: "link" }[key];
+  if (action) { event.preventDefault(); actions[action](); }
+});
+
+/* ---------- Images and videos ---------- */
+function pick() {
+  return new Promise((resolve) => {
+    const input = $("file");
+    input.value = "";
+    input.onchange = () => resolve(input.files[0]);
+    input.oncancel = () => resolve(null);
+    input.click();
+  });
+}
+async function upload(file) {
+  setStatus("Adding " + file.name + "…");
+  try {
+    return (await api("/api/upload?name=" + encodeURIComponent(file.name), { raw: file })).url;
+  } finally {
+    if (post) setStatus(dirty ? "Saving…" : post.id ? "Saved" : "");
+  }
+}
+async function addMedia(files) {
+  const target = post;
+  for (const file of files) {
+    try {
+      const url = await upload(file);
+      if (post !== target) return;
+      const tag = /\.(mp4|webm)$/.test(url) ? '<video src="' + url + '" autoplay muted loop playsinline controls></video>' : '<img src="' + url + '" alt="">';
+      const start = "<figure>\n  " + tag + "\n  <figcaption>";
+      block(start + "Caption</figcaption>\n</figure>", start.length, start.length + 7);
+    } catch (error) { await fail(error); }
+  }
+}
+const stamp = () => new Date().toLocaleString("sv").replace(/\D+/g, "-");
+box.addEventListener("paste", (event) => {
+  const files = [...event.clipboardData.files];
+  if (!files.length || event.clipboardData.types.includes("text/plain")) return;
+  event.preventDefault();
+  addMedia(files.map((f) => (f.name === "image.png" ? new File([f], "pasted-" + stamp() + ".png", { type: f.type }) : f)));
+});
+const pane = document.querySelector(".write");
+const hasFiles = (event) => event.dataTransfer?.types.includes("Files");
+addEventListener("dragover", (event) => { if (hasFiles(event)) { event.preventDefault(); pane.classList.toggle("drop", pane.contains(event.target)); } });
+addEventListener("dragleave", (event) => { if (!event.relatedTarget) pane.classList.remove("drop"); });
+addEventListener("drop", (event) => {
+  if (!hasFiles(event)) return;
+  event.preventDefault();
+  pane.classList.remove("drop");
+  if (post && pane.contains(event.target)) addMedia([...event.dataTransfer.files]);
+});
+$("hero-pick").onclick = async () => {
+  const file = await pick();
+  if (!file) return;
+  const target = post;
+  try { const url = await upload(file); if (post === target) { $("hero").value = url; changed(); } } catch (error) { fail(error); }
+};
+
+/* ---------- Preview ---------- */
+// Loads the real page once, then swaps only the parts that changed, so the
+// scroll position and playing videos survive each edit.
+const preview = {
+  frame: $("preview"), turn: 0, ready: null, parts: [], failed: false, scroll: 0,
+
+  open(id) {
+    this.turn++;
+    this.ready = null;
+    this.parts = [];
+    this.scroll = 0;
+    $("blank").hidden = Boolean(id);
+    if (id) this.update(id); else this.frame.removeAttribute("src");
+  },
+
+  // Tries again shortly, unless something newer has happened by then.
+  retry(id) {
+    const turn = this.turn;
+    setTimeout(() => { if (turn === this.turn && post?.id === id) this.update(id); }, 1000);
+  },
+
+  async update(id) {
+    const turn = ++this.turn;
+    const url = "/preview" + q(id);
+    let response, html;
+    try {
+      response = await fetch(url);
+      html = await response.text();
+    } catch {
+      if (turn === this.turn) this.retry(id);
+      return;
+    }
+    if (turn !== this.turn) return;
+    try {
+      if (!response.ok) throw new Error(html);
+      $("blank").hidden = true;
+      const next = [...new DOMParser().parseFromString(html, "text/html").querySelector(".research-blog").children];
+      if (!this.ready) {
+        this.ready = new Promise((resolve) => { 
+          this.frame.onload = () => {
+            if (!this.prepare()) { this.ready = null; this.retry(id); }
+            resolve();
+          };
+        });
+        this.frame.src = url;
+        this.parts = next.map((n) => n.outerHTML);
+        return;
+      }
+      await this.ready;
+      if (turn !== this.turn) return;
+      if (!this.ready) return this.update(id); // the page failed to load, so load it again
+      try {
+        await this.swap(next, turn);
+      } catch (error) {
+        if (turn !== this.turn) return;
+        console.warn("Reloading the preview:", error);
+        this.scroll = this.frame.contentDocument?.scrollingElement?.scrollTop;
+        this.ready = null;
+        return this.update(id);
+      }
+      if (this.failed) { this.failed = false; hideNotice(); }
+    } catch (error) {
+      if (turn !== this.turn) return;
+      this.failed = true;
+      notice(error.message);
+    }
+  },
+
+  // Makes links open in a new tab instead of replacing the preview.
+  // Returns false if the page didn't load.
+  prepare() {
+    const doc = this.frame.contentDocument;
+    if (!doc?.querySelector(".research-blog")) return false;
+    if (this.scroll) doc.scrollingElement.scrollTop = this.scroll;
+    this.scroll = 0;
+    doc.addEventListener("click", (event) => {
+      const link = event.target.closest?.("a[href]");
+      if (!link || link.getAttribute("href").startsWith("#")) return;
+      event.preventDefault();
+      window.open(link.href, "_blank", "noopener");
+    }, true);
+    return true;
+  },
+
+  async swap(next, turn) {
+    const doc = this.frame.contentDocument;
+    const win = this.frame.contentWindow;
+    const root = doc.querySelector(".research-blog");
+    const html = next.map((n) => n.outerHTML);
+    const kind = (markup) => /^<[^>]*>/.exec(markup)[0];
+    const sameShape = html.length === this.parts.length && html.every((h, i) => kind(h) === kind(this.parts[i]));
+    const todo = next.map((node, i) => (sameShape && html[i] === this.parts[i] ? null : doc.importNode(node, true)));
+    const edited = this.firstChange(html, todo);
+
+    // Typeset math out of sight first, so raw TeX never flashes.
+    const maths = todo.filter((n) => n && /\\\(|\\\[|\\begin/.test(n.textContent));
+    if (maths.length && win.MathJax?.typesetPromise) {
+      const stage = doc.createElement("div");
+      stage.style.cssText = "position:absolute;visibility:hidden;left:0;width:" + root.clientWidth + "px";
+      stage.append(...maths);
+      doc.body.append(stage);
+      try {
+        win.MathJax.texReset?.();
+        await Promise.race([
+          win.MathJax.typesetPromise([stage]),
+          new Promise((_, reject) => setTimeout(reject, 5000, new Error("Math took too long"))),
+        ]);
+      } finally {
+        stage.remove();
+      }
+      if (turn !== this.turn) return;
+    }
+    if (sameShape) todo.forEach((node, i) => node && root.children[i].replaceWith(node));
+    else root.replaceChildren(...todo);
+    this.parts = html;
+    for (const video of root.querySelectorAll("video[autoplay]")) { video.muted = true; if (video.paused) video.play().catch(() => {}); }
+    this.reveal(edited && edited(root));
+  },
+
+  // Finds the first block of the post body that differs from last time.
+  firstChange(html, todo) {
+    const blocks = (markup) => { const t = document.createElement("template"); t.innerHTML = markup; return [...t.content.firstElementChild.children].map((n) => n.outerHTML); };
+    const index = html.findIndex((h, i) => todo[i] && h.startsWith("<article"));
+    const old = this.parts.find((h) => h.startsWith("<article"));
+    if (index < 0 || !old) return null;
+    const before = blocks(old);
+    const at = blocks(html[index]).findIndex((h, i) => h !== before[i]);
+    return at < 0 ? null : (root) => root.querySelector("article").children[at];
+  },
+  reveal(node) {
+    if (!node) return;
+    const { top, bottom } = node.getBoundingClientRect();
+    const height = this.frame.clientHeight;
+    if (top < 80 || top > height - 60 || (bottom > height && bottom - top < height * 0.7)) node.scrollIntoView({ block: "center" });
+  },
+};
+box.addEventListener("wheel", () => requestAnimationFrame(() => {
+  const root = preview.frame.contentDocument?.scrollingElement;
+  const room = box.scrollHeight - box.clientHeight;
+  if (root && room > 40) root.scrollTop = (box.scrollTop / room) * (root.scrollHeight - root.clientHeight);
+}), { passive: true });
+$("switch").onclick = () => { $("switch").textContent = $("edit").classList.toggle("previewing") ? "Write" : "Preview"; };
+
+/* ---------- Publishing ---------- */
+async function busy(button, text, work) {
+  button.disabled = true;
+  button.textContent = text;
+  try { return await work(); } finally { button.disabled = false; if (post) refreshState(); }
+}
+// Takes on the state the server reports after a post moves.
+function moved(state) {
+  const { body, fields, ...rest } = state;
+  Object.assign(post, rest);
+  post.fields = { ...post.fields, date: fields.date };
+  $("date").value = fields.date ?? "";
+  $("slug").value = post.slug;
+  history.replaceState(null, "", "#" + post.id);
+  refreshState();
+  setStatus("");
+  preview.update(post.id);
+}
+async function afterFailure(error) {
+  if (error.data?.id) { try { moved(await api("/api/post" + q(error.data.id))); } catch { /* the message below still applies */ } }
+  await fail(error);
+}
+
+$("publish").onclick = async () => {
+  let first = false;
+  const state = el("p", { textContent: "GitHub is updating your website, which usually takes a few minutes." });
+  const done = await busy($("publish"), "Checking…", async () => {
+    if (!(await save())) return false;
+    let check;
+    try { check = await api("/api/check" + q(post.id)); } catch (error) { await fail(error); return false; }
+    if (check.problems.length) {
+      await tell("Not ready to publish", el("ul", {}, ...check.problems.map((t) => el("li", { textContent: t }))));
+      return false;
+    }
+    first = check.first;
+    const content = [
+      el("p", { textContent: first ? "“" + check.title + "” will be public on your website, dated " + check.date + "." : "Your changes to “" + check.title + "” will be public on your website." }),
+      el("p", { className: "muted", textContent: check.url }),
+    ];
+    if (check.images.length) content.push(el("p", { textContent: check.images.length === 1 ? "It includes 1 image or video." : "It includes " + check.images.length + " images or videos." }));
+    if (check.warnings.length) content.push(el("ul", { className: "warn" }, ...check.warnings.map((t) => el("li", { textContent: t }))));
+    if ((await ask(first ? "Publish this post?" : "Publish these changes?", content, [["Cancel", ""], ["Publish", "yes", true]])) !== "yes") return false;
+    if (!(await save())) return false;
+    $("publish").textContent = "Publishing…";
+    try { moved(await api("/api/publish", { body: { id: post.id, version: post.version } })); } catch (error) { await afterFailure(error); return false; }
+    return true;
+  });
+  if (!done) return;
+  tell("Published", state, el("p", {}, el("a", { href: post.url, target: "_blank", rel: "noopener", textContent: post.url })));
+  if (first) waitUntilLive(post.id, state);
+};
+
+// Checks while the dialog stays open.
+async function waitUntilLive(id, state) {
+  while (state.isConnected && $("dialog").open) {
+    try { if ((await api("/api/live" + q(id))).live) { state.textContent = "Your post is live."; return; } } catch { /* try again */ }
+    await new Promise((resolve) => setTimeout(resolve, 10000));
+  }
+}
+
+$("remove").onclick = async () => {
+  const draft = post.status === "draft";
+  const title = $("title").value.trim() || "Untitled";
+  const answer = draft
+    ? await ask("Delete this draft?", [el("p", { textContent: "“" + title + "” will move to _drafts/.trash in the website folder, in case you need it back." })], [["Cancel", ""], ["Delete", "yes", true]])
+    : await ask("Unpublish this post?", [el("p", { textContent: "“" + title + "” will come off your website in a few minutes and become a draft again. Older versions stay in the GitHub history." })], [["Cancel", ""], ["Unpublish", "yes", true]]);
+  if (answer !== "yes" || !(await save())) return;
+  await busy($("remove"), draft ? "Deleting…" : "Unpublishing…", async () => {
+    try {
+      if (draft) { await api("/api/trash", { body: { id: post.id } }); post = null; location.hash = ""; }
+      else { moved(await api("/api/unpublish", { body: { id: post.id } })); }
+    } catch (error) { await afterFailure(error); }
+  });
+};
+
+/* ---------- Navigation ---------- */
+async function navigate() {
+  const next = location.hash.slice(1);
+  if (post && (dirty || saving) && !(await save())) {
+    // Stay on the post rather than lose what hasn't been saved.
+    history.replaceState(null, "", "#" + (post.id || "new"));
+    return;
+  }
+  try { await (next ? openPost(next) : showList()); } catch (error) {
+    await fail(error);
+    if (next && !error.offline) location.hash = "";
+  }
+}
+addEventListener("hashchange", navigate);
+navigate();
+</script>
+</body>
+</html>

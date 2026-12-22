@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Open the blog editor in your browser. Stop it with Ctrl+C.
+set -e
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+exec bundle exec ruby bin/blog-editor/server.rb "$@"
