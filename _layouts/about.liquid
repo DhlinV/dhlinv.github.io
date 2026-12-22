@@ -13,10 +13,18 @@ layout: default
       <div class="col-lg-4 col-md-5 profile-card">
         {% if page.profile.image %}
           {% assign profile_image_path = page.profile.image | prepend: 'assets/img/' %}
-          {%
-            include figure.liquid loading="eager" path=profile_image_path class="avatar rounded-circle" sizes="270px" alt=page.profile.image
-            cache_bust=true
-          %}
+          <div class="profile-photo{% if page.profile.image_hover %} has-second{% endif %}"{% if page.profile.image_hover %} tabindex="0"{% endif %}>
+            {%
+              include figure.liquid loading="eager" path=profile_image_path class="avatar rounded-circle" sizes="270px" alt=page.profile.image
+              cache_bust=true
+            %}
+            {% if page.profile.image_hover %}
+              {% assign hover_image_path = page.profile.image_hover | prepend: 'assets/img/' %}
+              <div class="second-photo" aria-hidden="true">
+                {% include figure.liquid loading="eager" path=hover_image_path class="avatar rounded-circle" sizes="270px" cache_bust=true %}
+              </div>
+            {% endif %}
+          </div>
         {% endif %}
         <h2 class="profile-name">{{ site.first_name }} {{ site.last_name }}</h2>
         {% for line in page.profile.lines %}

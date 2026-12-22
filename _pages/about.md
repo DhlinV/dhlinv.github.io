@@ -5,6 +5,7 @@ permalink: /
 
 profile:
   image: honglin.jpg
+  image_hover: rabbit.jpg # shown when the photo is hovered or tapped; remove to turn off
   lines:
     - CS PhD Student @ UCLA
     - Vision and Autonomy Intelligence Lab

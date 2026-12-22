@@ -234,6 +234,26 @@ body:has(.home-academic) .container {
       object-position: center 25%;
     }
 
+    .profile-photo {
+      position: relative;
+      width: fit-content;
+      margin: 0 auto;
+      border-radius: 50%;
+    }
+
+    /* Second photo fades in over the first on hover, tap or keyboard focus */
+    .second-photo {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .has-second:hover .second-photo,
+    .has-second:focus-visible .second-photo {
+      opacity: 1;
+    }
+
     .profile-name {
       font-size: 1.9rem;
       font-weight: 400;
