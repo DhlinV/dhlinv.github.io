@@ -248,6 +248,12 @@
       {% if entry.code %}
         <a href="{{ entry.code }}" class="btn btn-sm z-depth-0" role="button">Code</a>
       {% endif %}
+      {% if entry.hf_assets %}
+        <a href="{{ entry.hf_assets }}" class="btn btn-sm z-depth-0" role="button">HF Assets</a>
+      {% endif %}
+      {% if entry.hf_scenes %}
+        <a href="{{ entry.hf_scenes }}" class="btn btn-sm z-depth-0" role="button">HF Scenes</a>
+      {% endif %}
     </div>
     {% if site.enable_publication_badges %}
       {% assign entry_has_altmetric_badge = false %}
