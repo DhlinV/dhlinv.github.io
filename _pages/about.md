@@ -26,7 +26,7 @@ education:
     degree: B.Eng. in Automation
     years: 2017 - 2021
 
-news: true # includes a list of news items
+news: false # set to true to show the news list on the homepage
 news_limit: 10
 selected_papers: true # includes a list of papers marked as "selected={true}"
 social: true # shows social icons under the profile photo

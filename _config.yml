@@ -187,7 +187,7 @@ collections:
   news:
     defaults:
       layout: post
-    output: true
+    output: false # news is hidden; set to true to bring back the item pages
     permalink: /:collection/:title/
   projects:
     output: true
