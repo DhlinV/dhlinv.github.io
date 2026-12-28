@@ -12,8 +12,27 @@ body.blog-page .container {
   /* ---------- Post list ---------- */
 
   .blog-heading {
-    margin-bottom: 2rem;
-    font-size: 2.75rem;
+    margin-bottom: 1.25rem;
+    font-size: clamp(2rem, 7vw, 2.75rem);
+    text-wrap: balance;
+  }
+
+  .blog-intro {
+    margin-bottom: 2.5rem;
+    font-size: 1.125rem;
+    line-height: 1.65;
+    text-wrap: pretty;
+
+    a {
+      text-decoration: underline;
+      // A break under the final parenthesis can leave a dot beside the link.
+      text-decoration-skip-ink: none;
+      text-underline-offset: 0.25em;
+    }
+
+    a[href^="mailto:"] {
+      white-space: nowrap;
+    }
   }
 
   .blog-empty {
